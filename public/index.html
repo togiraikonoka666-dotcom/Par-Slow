@@ -1,0 +1,124 @@
+<html lang="ru"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Пара слов — анонимная поддержка</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --primary: #E07A5F; --primary-dark: #D4694F; --bg-gradient: linear-gradient(180deg, #FFF5F0 0%, #FFFFFF 100%); --card-bg: white; --text: #333; --text-secondary: #666; --text-light: #999; --success: #4CAF50; --danger: #F44336; --warning: #FF9800; --pending: #FFF3CD; --pending-text: #856404; --border: #FFE8D6; --shadow: 0 4px 20px rgba(224, 122, 95, 0.1); }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: var(--bg-gradient); min-height: 100vh; padding: 16px; padding-bottom: 120px; color: var(--text); }
+        .container { max-width: 420px; margin: 0 auto; }
+        header { text-align: center; margin-bottom: 24px; padding: 16px 0; }
+        h1 { font-size: 32px; color: var(--primary); margin-bottom: 4px; font-weight: 700; }
+        .subtitle { color: var(--text-secondary); font-size: 14px; }
+        .lang-switch { position: fixed; top: 16px; right: 16px; background: white; border: 2px solid var(--border); border-radius: 20px; padding: 6px 12px; font-size: 12px; cursor: pointer; font-weight: 600; color: var(--text-secondary); z-index: 100; }
+        .lang-switch:hover { border-color: var(--primary); }
+        .tabs { display: flex; gap: 8px; margin-bottom: 20px; background: white; padding: 6px; border-radius: 16px; box-shadow: var(--shadow); }
+        .tab { flex: 1; padding: 12px 8px; background: transparent; border: none; border-radius: 12px; text-align: center; cursor: pointer; font-weight: 600; font-size: 13px; color: var(--text-secondary); transition: all 0.3s ease; }
+        .tab.active { background: var(--primary); color: white; box-shadow: 0 2px 8px rgba(224, 122, 95, 0.3); }
+        .tab:hover:not(.active) { background: var(--border); }
+        .tab-icon { font-size: 18px; display: block; margin-bottom: 2px; }
+        .card { background: var(--card-bg); border-radius: 20px; padding: 20px; box-shadow: var(--shadow); margin-bottom: 16px; }
+        .form-group { margin-bottom: 16px; }
+        label { display: block; font-weight: 600; font-size: 14px; color: var(--text-secondary); margin-bottom: 8px; }
+        textarea { width: 100%; height: 120px; border: 2px solid var(--border); border-radius: 16px; padding: 16px; font-size: 16px; resize: none; font-family: inherit; background: #FEFEFE; }
+        textarea:focus { outline: none; border-color: var(--primary); background: white; }
+        textarea::placeholder { color: var(--text-light); }
+        .char-count { text-align: right; font-size: 12px; color: var(--text-light); margin-top: 8px; }
+        .char-count.warning { color: var(--warning); }
+        .char-count.danger { color: var(--danger); }
+        .btn { width: 100%; background: var(--primary); color: white; border: none; padding: 16px; border-radius: 14px; font-size: 16px; font-weight: 600; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .btn:hover { background: var(--primary-dark); }
+        .btn:disabled { background: #CCC; cursor: not-allowed; }
+        .btn-success { background: var(--success); }
+        .btn-danger { background: var(--danger); }
+        .message-card { background: #FFFCF9; border-radius: 16px; padding: 18px; margin-bottom: 12px; border-left: 4px solid var(--primary); }
+        .message-text { font-size: 15px; line-height: 1.6; margin-bottom: 10px; word-wrap: break-word; }
+        .message-meta { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-light); }
+        .message-actions { display: flex; gap: 8px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border); }
+        .message-actions .btn { flex: 1; }
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+        .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: 0.5; }
+        .alert { padding: 14px 18px; border-radius: 12px; margin-bottom: 16px; display: flex; align-items: center; gap: 10px; }
+        .alert-success { background: #E8F5E9; color: #2E7D32; }
+        .alert-error { background: #FFEBEE; color: #C62828; }
+        .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+        .stat-card { background: white; padding: 16px; border-radius: 14px; text-align: center; box-shadow: var(--shadow); }
+        .stat-value { font-size: 24px; font-weight: 700; color: var(--primary); }
+        .stat-label { font-size: 11px; color: var(--text-light); margin-top: 4px; }
+        .section-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+        .badge { background: var(--pending); color: var(--pending-text); padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 600; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <button class="lang-switch" onclick="switchLanguage()">EN</button>
+    <div class="container">
+        <header>
+            <h1 id="appTitle">Пара слов</h1>
+            <p class="subtitle" id="appSubtitle">Анонимная поддержка</p>
+        </header>
+        <div class="tabs">
+            <div class="tab active" onclick="switchTab('send')"><span class="tab-icon">✉️</span><span id="tabSend">Отправить</span></div>
+            <div class="tab" onclick="switchTab('receive')"><span class="tab-icon">💬</span><span id="tabReceive">Получить</span></div>
+            <div class="tab" onclick="switchTab('moderate')"><span class="tab-icon">🛡️</span><span id="tabModerate">Модерация</span></div>
+        </div>
+        <div id="sendTab">
+            <div class="card">
+                <div class="alert alert-success" id="successMessage" style="display: none;">✓ <span id="successText">Сообщение отправлено!</span></div>
+                <div class="form-group">
+                    <label id="labelMessage">Твоё сообщение</label>
+                    <textarea id="messageInput" placeholder="Напиши что-то доброе..." maxlength="280"></textarea>
+                    <div class="char-count" id="charCount"><span>0</span>/280</div>
+                </div>
+                <button class="btn" id="sendBtn" onclick="sendMessage()"><span>🚀</span> <span id="btnSend">Отправить</span></button>
+            </div>
+            <div class="card">
+                <div class="stats">
+                    <div class="stat-card"><div class="stat-value" id="statSent">-</div><div class="stat-label" id="statSentLabel">Отправлено</div></div>
+                    <div class="stat-card"><div class="stat-value" id="statApproved">-</div><div class="stat-label" id="statApprovedLabel">Одобрено</div></div>
+                    <div class="stat-card"><div class="stat-value" id="statPending">-</div><div class="stat-label" id="statPendingLabel">На проверке</div></div>
+                </div>
+            </div>
+        </div>
+        <div id="receiveTab" class="hidden">
+            <h2 class="section-title" id="receiveTitle">Последние сообщения</h2>
+            <div id="messagesList"><div class="empty-state"><div class="empty-icon">💌</div><span id="emptyMessages">Загрузка...</span></div></div>
+        </div>
+        <div id="moderateTab" class="hidden">
+            <h2 class="section-title"><span id="moderateTitle">На модерации</span> <span class="badge" id="pendingCount">0</span></h2>
+            <div id="pendingList"><div class="empty-state"><div class="empty-icon">🛡️</div><span id="emptyModeration">Загрузка...</span></div></div>
+        </div>
+    </div>
+    <script>
+        const translations = {
+            ru: { appTitle: "Пара слов", appSubtitle: "Анонимная поддержка", tabSend: "Отправить", tabReceive: "Получить", tabModerate: "Модерация", labelMessage: "Твоё сообщение", placeholder: "Напиши что-то доброе...", btnSend: "Отправить", successText: "Сообщение отправлено!", statSent: "Отправлено", statApproved: "Одобрено", statPending: "На проверке", receiveTitle: "Последние сообщения", emptyMessages: "Пока нет сообщений", moderateTitle: "На модерации", emptyModeration: "Нет сообщений", loading: "Загрузка...", error: "Ошибка", approve: "Одобрить", reject: "Отклонить", writeSomething: "Напиши хоть что-то!", sending: "Отправляю...", justNow: "Только что", minutesAgo: "мин. назад", hoursAgo: "ч. назад" },
+            en: { appTitle: "Two Words", appSubtitle: "Anonymous Support", tabSend: "Send", tabReceive: "Receive", tabModerate: "Moderate", labelMessage: "Your message", placeholder: "Write something kind...", btnSend: "Send", successText: "Message sent!", statSent: "Sent", statApproved: "Approved", statPending: "Pending", receiveTitle: "Recent Messages", emptyMessages: "No messages yet", moderateTitle: "Pending", emptyModeration: "No messages", loading: "Loading...", error: "Error", approve: "Approve", reject: "Reject", writeSomething: "Write something!", sending: "Sending...", justNow: "Just now", minutesAgo: "min ago", hoursAgo: "h ago" }
+        };
+        let currentLang = "ru";
+        function detectLanguage() { const tg = Telegram.WebApp; currentLang = (tg.language_code || "ru").startsWith("en") ? "en" : "ru"; updateLanguage(); }
+        function switchLanguage() { currentLang = currentLang === "ru" ? "en" : "ru"; updateLanguage(); document.querySelector(".lang-switch").textContent = currentLang === "ru" ? "EN" : "RU"; }
+        function t(key) { return translations[currentLang][key] || translations.ru[key] || key; }
+        function updateLanguage() { document.getElementById("appTitle").textContent = t("appTitle"); document.getElementById("appSubtitle").textContent = t("appSubtitle"); document.getElementById("tabSend").textContent = t("tabSend"); document.getElementById("tabReceive").textContent = t("tabReceive"); document.getElementById("tabModerate").textContent = t("tabModerate"); document.getElementById("labelMessage").textContent = t("labelMessage"); document.getElementById("messageInput").placeholder = t("placeholder"); document.getElementById("btnSend").textContent = t("btnSend"); document.getElementById("successText").textContent = t("successText"); document.getElementById("statSentLabel").textContent = t("statSent"); document.getElementById("statApprovedLabel").textContent = t("statApproved"); document.getElementById("statPendingLabel").textContent = t("statPending"); document.getElementById("receiveTitle").textContent = t("receiveTitle"); document.getElementById("moderateTitle").textContent = t("moderateTitle"); }
+        const API_URL = window.location.origin || 'http://localhost:3000';
+        const tg = Telegram.WebApp; tg.ready(); tg.expand();
+        const messageInput = document.getElementById('messageInput');
+        const charCount = document.getElementById('charCount');
+        const sendBtn = document.getElementById('sendBtn');
+        const successMessage = document.getElementById('successMessage');
+        messageInput.addEventListener('input', function() { const len = messageInput.value.length; charCount.innerHTML = '<span>' + len + '</span>/280'; charCount.classList.remove('warning', 'danger'); if (len >= 250) charCount.classList.add('warning'); if (len >= 270) charCount.classList.add('danger'); });
+        async function sendMessage() { const text = messageInput.value.trim(); if (!text) return showAlert(t("writeSomething"), 'error'); sendBtn.disabled = true; sendBtn.innerHTML = '<span>⏳</span> ' + t("sending"); try { const res = await fetch(API_URL + '/api/messages', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: text }) }); const data = await res.json(); if (data.success) { messageInput.value = ''; charCount.innerHTML = '<span>0</span>/280'; successMessage.style.display = 'flex'; setTimeout(function() { successMessage.style.display = 'none'; }, 3000); loadStats(); } else { showAlert(data.error || t("error"), 'error'); } } catch (e) { showAlert(t("error"), 'error'); } sendBtn.disabled = false; sendBtn.innerHTML = '<span>🚀</span> ' + t("btnSend"); }
+        function switchTab(tab) { var tabs = document.querySelectorAll('.tab'); tabs.forEach(function(t) { t.classList.remove('active'); }); tabs[['send', 'receive', 'moderate'].indexOf(tab)].classList.add('active'); document.getElementById('sendTab').classList.toggle('hidden', tab !== 'send'); document.getElementById('receiveTab').classList.toggle('hidden', tab !== 'receive'); document.getElementById('moderateTab').classList.toggle('hidden', tab !== 'moderate'); if (tab === 'receive') loadMessages(); if (tab === 'moderate') loadPending(); }
+        async function loadMessages() { var list = document.getElementById('messagesList'); list.innerHTML = '<div class="empty-state"><div class="empty-icon">💌</div>' + t("loading") + '</div>'; try { var res = await fetch(API_URL + '/api/messages'); var messages = await res.json(); if (messages.length === 0) { list.innerHTML = '<div class="empty-state"><div class="empty-icon">💌</div>' + t("emptyMessages") + '</div>'; return; } list.innerHTML = messages.map(function(m) { return '<div class="message-card"><div class="message-text">' + escapeHtml(m.text) + '</div><div class="message-meta"><span>' + formatTime(m.timestamp) + '</span></div></div>'; }).join(''); } catch (e) { list.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div>' + t("error") + '</div>'; } }
+        async function loadPending() { var list = document.getElementById('pendingList'); list.innerHTML = '<div class="empty-state"><div class="empty-icon">🛡️</div>' + t("loading") + '</div>'; try { var res = await fetch(API_URL + '/api/moderation'); var messages = await res.json(); document.getElementById('pendingCount').textContent = messages.length; if (messages.length === 0) { list.innerHTML = '<div class="empty-state"><div class="empty-icon">✅</div>' + t("emptyModeration") + '</div>'; return; } list.innerHTML = messages.map(function(m) { return '<div class="message-card"><div class="message-text">' + escapeHtml(m.text) + '</div><div class="message-meta"><span>' + formatTime(m.timestamp) + '</span></div><div class="message-actions"><button class="btn btn-success" onclick="approveMessage(' + m.id + ')">' + t("approve") + '</button><button class="btn btn-danger" onclick="rejectMessage(' + m.id + ')">' + t("reject") + '</button></div></div>'; }).join(''); } catch (e) { list.innerHTML = '<div class="empty-state"><div class="empty-icon">❌</div>' + t("error") + '</div>'; } }
+        async function approveMessage(id) { try { await fetch(API_URL + '/api/moderation/' + id + '/approve', { method: 'POST' }); loadPending(); loadStats(); } catch (e) { showAlert(t("error"), 'error'); } }
+        async function rejectMessage(id) { try { await fetch(API_URL + '/api/moderation/' + id + '/reject', { method: 'POST' }); loadPending(); loadStats(); } catch (e) { showAlert(t("error"), 'error'); } }
+        async function loadStats() { try { var res = await fetch(API_URL + '/api/stats'); var stats = await res.json(); document.getElementById('statSent').textContent = stats.sent; document.getElementById('statApproved').textContent = stats.approved; document.getElementById('statPending').textContent = stats.pending; document.getElementById('pendingCount').textContent = stats.pending; } catch (e) { console.log('Stats error:', e); } }
+        function showAlert(text, type) { var existing = document.querySelector('.alert'); if (existing) existing.remove(); var alert = document.createElement('div'); alert.className = 'alert alert-' + type; alert.textContent = text; alert.style.display = 'flex'; var container = document.querySelector('.card'); container.insertBefore(alert, container.firstChild); setTimeout(function() { alert.remove(); }, 3000); }
+        function formatTime(timestamp) { var date = new Date(timestamp); var now = new Date(); var diff = now - date; if (diff < 60000) return t("justNow"); if (diff < 3600000) return Math.floor(diff / 60000) + ' ' + t("minutesAgo"); if (diff < 86400000) return Math.floor(diff / 3600000) + ' ' + t("hoursAgo"); return date.toLocaleDateString(currentLang === 'ru' ? 'ru-RU' : 'en-US', { day: 'numeric', month: 'short' }); }
+        function escapeHtml(text) { var div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+        tg.setHeaderColor('#FFF5F0'); detectLanguage(); loadStats();
+    </script>
+
+
+</body></html>
